@@ -1,5 +1,5 @@
 
-package com.prachita.lld.problems.parkinglot.domain;
+package com.prachita.lld.problems.parkinglot.enums;
 
 /**
  * PaymentStatus

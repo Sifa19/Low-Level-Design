@@ -15,5 +15,11 @@ public class ParkingSlot {
     private UUID id;
     private SlotType slotType;
     private boolean isOccupied;
-    private int floorNumber;
+    private Integer floorNumber;
+
+    public UUID getId() {return id;}
+    public SlotType getSlotType() {return slotType;}
+    public boolean getIsOccupied() {return isOccupied;}
+    public Integer getFloorNumber() {return floorNumber;}
+
 }
