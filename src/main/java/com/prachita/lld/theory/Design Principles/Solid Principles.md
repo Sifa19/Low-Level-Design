@@ -93,6 +93,9 @@ By assuming that every payment method needs to connect to the internet and proce
 ```java
 // Parent class
 class PaymentProcessor {
+    public void generateInvoice() {
+        System.out.println("Invoice generated successfully.");
+    }
     public void processOnlinePayment(double amount) {
         System.out.println("Charging $" + amount + " online.");
     }
@@ -324,4 +327,4 @@ The SOLID principles help in building scalable, maintainable, and flexible softw
 - **OCP** allows extending functionality without modifying existing code.
 - **LSP** ensures that subclasses do not break the behavior of base classes.
 - **ISP** prevents forcing classes to implement unnecessary methods.
-- **DIP** promotes dependency on abstractions rather than concrete implementations.
+- **DIP** promotes dependency on abstractions rather than concrete implementations.d
