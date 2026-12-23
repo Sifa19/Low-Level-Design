@@ -1,28 +1,63 @@
+# Splitwise Clone — Low-Level Design & Architecture
 
-# Sliptwise
-- Expense Spliting app
+**Source:** [Build Splitwise Clone | Expense Splitting App | System Design](http://www.youtube.com/watch?v=cWtBZUAQpcc) by **Coder Army**
 
-## FUNCTIONAL REQUIREMENTS
-> **Group Mangenment** : user can join or leave a group.(A user cannot leave a group until all of their pending expenses/balances in that group are settled)
-> **Expenses & Settlements**: Users can add expenses and record settlements (actual payments happen outside the app via third-party tools)
-> **Split Strategies**: Expenses can be split in multiple ways—Equal, Exact (unequal), or Percentage—and the design should be extensible for new strategies
-> **Individual Expenses**: Users can also add and settle 1-on-1 expenses outside of groups
-> **Notifications**: Whenever an expense is added or settled in a group, all group members receive real-time notifications.
+---
 
-## FLOW
-- A user interacts with the app containing multiple groups, each with a list of members.
-- Actions like adding an expense or settling a balance update the relevant balances and trigger notifications to all members in the group.
-- Users can also manage individual 1-on-1 transactions with friends outside groups.
-- A Debt Simplification feature minimizes the total number of transactions needed to settle up within a group
+## 1. Functional Requirements
+* **Group Management:** Users can join or leave a group.
+* **Group Removal Constraint:** A user **cannot leave a group** until all of their pending expenses/balances in that group are settled.
+* **Expenses & Settlements:** Users can add expenses and record settlements (actual payments happen outside the app via third-party tools).
+* **Split Strategies:** Expenses can be split in multiple ways—**Equal**, **Exact** (unequal), or **Percentage**—and the design should be extensible for new strategies.
+* **Individual Expenses:** Users can also add and settle 1-on-1 expenses outside of groups.
+* **Notifications:** Whenever an expense is added or settled in a group, all group members receive real-time notifications.
 
-## CORE CLASSES
-- **OBSERVER** : defines an abstract update(message) method.
-- **USER** : stores userId, name, email, and a personal balances map (Map<userId, double>) for 1-on-1 expenses.
-(Positive balance = others owe you; Negative balance = you owe others)
-- **Split** : holds userId and amount (avoids confusing Pair<first, second> structures) 
-- **Expense** : stores expenseId, description, totalAmount, paidByUserId, groupId (empty for individual expenses), and a list of Split objects
+---
 
-## UML DIAGRAM
+## 2. Happy Flow
+* A user interacts with the app containing multiple groups, each with a list of members.
+* Actions like adding an expense or settling a balance update the relevant balances and trigger notifications to all members in the group.
+* Users can also manage individual 1-on-1 transactions with friends outside groups.
+* A **Debt Simplification** feature minimizes the total number of transactions needed to settle up within a group.
+
+---
+
+## 3. Design Patterns Used
+
+| Pattern | Where It's Used |
+| :--- | :--- |
+| **Observer** | `User` acts as the observer; `Group` acts as the observable to notify members. |
+| **Strategy** | `SplitStrategy` with `EqualSplit`, `ExactSplit`, and `PercentageSplit`. |
+| **Factory** | `SplitFactory` creates the appropriate strategy based on `SplitType` enum. |
+| **Facade & Singleton** | `Splitwise` acts as the main orchestrator/facade and singleton entry point. |
+
+---
+
+## 4. Core Classes
+* **`Observer` & `User`:**
+  * `Observer` defines an abstract `update(message)` method.
+  * `User` stores `userId`, `name`, `email`, and a personal `balances` map (`Map<userId, double>`) for 1-on-1 expenses.
+  * Positive balance = others owe you; Negative balance = you owe others.
+* **`Split` & `Expense`:**
+  * `Split` holds `userId` and `amount` (avoids confusing `Pair<first, second>` structures).
+  * `Expense` stores `expenseId`, `description`, `totalAmount`, `paidByUserId`, `groupId` (empty for individual expenses), and a list of `Split` objects.
+* **`SplitStrategy` & `SplitFactory`:**
+  * `calculateSplit(amount, userIds, values)` returns a list of `Split` objects.
+  * `SplitFactory` uses a static `getSplitStrategy(SplitType)` method to return `EqualSplit`, `ExactSplit`, or `PercentageSplit`.
+* **`Group` (Observable):**
+  * Holds `groupId`, `name`, a list of member `User` objects, `groupExpenses` (history map), and `groupBalances` (`Map<userId, Map<otherUserId, amount>>`).
+  * Core methods: `addMember()`, `removeMember()` (checks `canUserLeaveGroup()`), `notifyMembers()`, `addExpense()`, `settlePayment()`, `updateGroupBalance()`, and `simplifyGroupDebts()`.
+* **`DebtSimplifier`:**
+  * Utility class with a static `simplifyDebts(groupBalances)` method that returns a simplified balance map.
+* **`Splitwise` (Facade / Singleton):**
+  * Stores maps of all users, groups, and expenses.
+  * Delegates group operations to `Group` and directly manages individual 1-on-1 user expenses.
+
+---
+
+## 5. UML Class Diagram
+
+```mermaid
 classDiagram
     %% Enums
     class SplitType {
@@ -156,4 +191,3 @@ classDiagram
     Splitwise o-- Group : manages
     Splitwise o-- Expense : manages
     Splitwise ..> SplitFactory : uses
-
