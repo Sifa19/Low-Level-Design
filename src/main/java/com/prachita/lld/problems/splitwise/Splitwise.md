@@ -1,9 +1,5 @@
 # Splitwise Clone — Low-Level Design & Architecture
 
-**Source:** [Build Splitwise Clone | Expense Splitting App | System Design](http://www.youtube.com/watch?v=cWtBZUAQpcc) by **Coder Army**
-
----
-
 ## 1. Functional Requirements
 * **Group Management:** Users can join or leave a group.
 * **Group Removal Constraint:** A user **cannot leave a group** until all of their pending expenses/balances in that group are settled.
